@@ -100,13 +100,18 @@
     }
   },
   "devDependencies": {
-    "@types/node": "^25.3.0",
-    "@typescript-eslint/parser": "^8.65.0",
-    "babel-preset-expo": "~56.0.18",
-    "expo-module-scripts": "^56.0.3",
-    "expo-modules-core": "^57.0.8",
-    "semver": "^7.8.5",
-    "typescript": "~6.0.2"
+    "@types/jest": "^30.0.0",
+    "@types/node": "^26.6.12",
+    "@typescript-eslint/parser": "^8.76.0",
+    "babel-preset-expo": "~58.0.30",
+    "eslint": "^10.17.0",
+    "eslint-config-universe": "^16.1.2",
+    "jest": "^30.5.2",
+    "jest-expo": "~58.0.16",
+    "prettier": "^3.10.3",
+    "semver": "^7.8.6",
+    "ts-jest": "^29.4.15",
+    "typescript": "~6.0.3"
   },
   "exports": {
     ".": {
