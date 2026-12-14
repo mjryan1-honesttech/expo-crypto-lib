@@ -9,10 +9,10 @@
  * RFC 9180 Appendix A.2 test vectors in tests/hpke.test.ts.
  */
 
-import { chacha20poly1305 } from "@noble/ciphers/chacha";
-import { x25519 } from "@noble/curves/ed25519";
-import { expand, extract } from "@noble/hashes/hkdf";
-import { sha256 } from "@noble/hashes/sha256";
+import { chacha20poly1305 } from "@noble/ciphers/chacha.js";
+import { x25519 } from "@noble/curves/ed25519.js";
+import { expand, extract } from "@noble/hashes/hkdf.js";
+import { sha256 } from "@noble/hashes/sha2.js";
 
 import type { IRandomValues } from "./adapters/types";
 import { CryptoError } from "./errors";

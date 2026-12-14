@@ -11,6 +11,8 @@ module.exports = {
     '^.+\\.tsx?$': ['ts-jest', { tsconfig: { types: ['jest', 'node'] } }],
     ...nodePreset.transform,
   },
+  // @noble/* and @scure/* publish ES modules only, so Jest has to transform them.
+  transformIgnorePatterns: ['/node_modules/(?!(@noble|@scure)/)'],
   roots: ['<rootDir>/tests'],
   testMatch: ['**/*.test.ts'],
 };

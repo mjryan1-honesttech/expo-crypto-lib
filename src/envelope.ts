@@ -10,7 +10,7 @@
  * The two header bytes are passed as AEAD associated data.
  */
 
-import { xchacha20poly1305 } from "@noble/ciphers/chacha";
+import { xchacha20poly1305 } from "@noble/ciphers/chacha.js";
 
 import type { IRandomValues } from "./adapters/types";
 import { CryptoError } from "./errors";
