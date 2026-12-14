@@ -62,7 +62,7 @@
     }
   },
   "overrides": {
-    "minimatch": "^10.2.2"
+    "minimatch": "^11.0.13"
   },
   "repository": {
     "type": "git",
@@ -80,9 +80,9 @@
     "@scure/bip39": "^2.5.0"
   },
   "peerDependencies": {
-    "expo": ">=56.0.0",
-    "expo-crypto": ">=56.0.0",
-    "expo-secure-store": ">=56.0.0",
+    "expo": ">=57.0.0",
+    "expo-crypto": ">=57.0.0",
+    "expo-secure-store": ">=57.0.0",
     "react-native": "*"
   },
   "peerDependenciesMeta": {
