@@ -6,6 +6,8 @@
 
 If your Expo or React Native app needs to encrypt sensitive data—and you want users to recover their keys if they lose their phone—this library gives you authenticated encryption with BIP39 mnemonic-based key recovery. No native iOS or Android code, no prebuild. Works in Node too.
 
+> **Upgrading from 3.x?** Your data is unaffected: v4 changes no cryptographic output and no API. It needs Expo SDK 57+ and Node 22.12+, and a Jest suite that imports this package needs one config line, because the cryptographic dependencies are now ES modules. On SDK 56, stay on `expo-crypto-lib@3`. See [v3 to v4](docs/v3-to-v4.md).
+
 > **Upgrading from 2.x?** Your data is unaffected — v3 changes no cryptography and no API, so 2.0.0 ciphertexts and recovery phrases keep working. The major is only a narrower support window: Expo SDK 56+ and Node 22+. On SDK 55 or older, stay on `expo-crypto-lib@2`. See [v2 to v3](docs/v2-to-v3.md).
 
 > **Upgrading from 1.x?** v2 is a clean break. Data encrypted with 1.0.2 cannot be read by v2, and 1.0.2 recovery phrases do not derive v2 keys. Decrypt anything you need with 1.0.2 before upgrading. See [Why v2 breaks compatibility](#why-v2-breaks-compatibility).
@@ -76,7 +78,7 @@ For Expo apps, install peer dependencies:
 npx expo install expo-crypto expo-secure-store
 ```
 
-**Requirements:** Expo SDK 56 or 57 (React Native 0.85+) with the Hermes engine (X25519 needs `BigInt`), or Node 22+. See [Supported versions](#supported-versions).
+**Requirements:** Expo SDK 57 or 58 (React Native 0.86+) with the Hermes engine (X25519 needs `BigInt`), or Node 22.12+. See [Supported versions](#supported-versions).
 
 ## Quick start
 
@@ -180,8 +182,9 @@ Because v1 phrases were not valid BIP39 and v1 seed derivation was unsound, ther
 - **Module not found: expo-secure-store / expo-crypto** — Run `npx expo install expo-secure-store expo-crypto`
 - **`BigInt` errors on Android** — Enable the Hermes engine (default since RN 0.70)
 - **Error in Node with createExpoKeyStorage** — Use `createNodeKeyStorage()` and `createNodeRandomValues()` for Node
-- **EBADENGINE / unsupported Node** — Dev tooling needs Node 22+; use `nvm use` or `fnm use`
-- **ERESOLVE on install** — This package supports Expo SDK 56 and newer. On SDK 55 or older, use `expo-crypto-lib@2`
+- **EBADENGINE / unsupported Node**: Node 22.12 or newer is required; use `nvm use` or `fnm use`
+- **ERESOLVE on install**: This package supports Expo SDK 57 and newer. On SDK 56, use `expo-crypto-lib@3`; on SDK 55 or older, use `expo-crypto-lib@2`
+- **Jest: `Must use import to load ES Module`**: Add `@noble` and `@scure` to the `transformIgnorePatterns` allow-list. See [v3 to v4](docs/v3-to-v4.md#jest-needs-one-config-line)
 
 ## Supported versions
 
@@ -189,16 +192,16 @@ This package supports the **latest major of Expo and npm, or the one before it (
 
 | | Supported |
 |---|---|
-| Expo SDK | 57, 56 |
+| Expo SDK | 58, 57 |
 | npm (development) | 12, 11 |
-| Node | 22+ |
+| Node | 22.12+ |
 
 `npm run check:versions` enforces this. It resolves N for each package from that package's
 own `dist-tags.latest` on the registry and fails when anything is declared outside `{N, N-1}`,
 covering `package.json`, `example/`, `demo/`, and the npm version pinned in CI. It runs on every
 CI build and weekly, so a new Expo SDK or npm major turns the build red until the pins are moved.
 
-The published `peerDependencies` carry a floor (`>=56.0.0`) rather than an upper bound
+The published `peerDependencies` carry a floor (`>=57.0.0`) rather than an upper bound
 deliberately: an upper bound would break installs for anyone who upgrades to a newer SDK before
 a matching release of this package exists.
 
@@ -207,6 +210,7 @@ a matching release of this package exists.
 - [Getting started](docs/getting-started.md) — Install, build, API, dependencies
 - [Use cases](docs/use-cases.md) — Example scenarios with code
 - [Changelog](CHANGELOG.md) — Release history
+- [v3 to v4](docs/v3-to-v4.md): What moved in v4, and why your data is unaffected
 - [v2 to v3](docs/v2-to-v3.md) — Why v3 is a major, and why your data is unaffected
 - [v1 to v2](docs/v1-to-v2.md) — What changed, why, and the API migration map
 - [Publishing](docs/publishing.md) — npm, GitHub Packages (maintainers; repo only)
