@@ -128,7 +128,7 @@ jobs:
     environment: release
     permissions:
       id-token: write # npm Trusted Publisher (OIDC)
-      contents: write # pushing the version tag
+      contents: write # pushing the version tag and creating the GitHub Release
     env:
       VERSION: ${{ needs.release-check.outputs.version }}
       HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
@@ -227,3 +227,12 @@ jobs:
             git tag -a "v$VERSION" -m "Release v$VERSION"
           fi
           git push origin "v$VERSION"
+
+      # Last, because nothing depends on it: the package and the tag already exist.
+      # If this fails, create the entry by hand on the Releases page.
+      - name: Create the GitHub Release
+        run: |
+          gh release create "v$VERSION" --verify-tag --title "v$VERSION" \
+            --notes "What changed in this release: [CHANGELOG.md]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/v$VERSION/CHANGELOG.md)"
+        env:
+          GH_TOKEN: ${{ github.token }}
