@@ -11,7 +11,7 @@ If you discover a security vulnerability, **do not open a public issue.** Report
 ## How to get started
 
 1. **Fork the repository** and create your branch from `main`.
-2. **Use Node 22+ with npm 11 or 12** — Enforced by `devEngines`, so `npm install` fails on anything else. Use `nvm use` or `fnm use` with the included `.nvmrc`. Only the latest major of Expo and npm, or the one before it, is supported; `npm run check:versions` checks this and runs in CI.
+2. **Use Node 22.12+ with npm 11 or 12**: Enforced by `devEngines`, so `npm install` fails on anything else. Use `nvm use` or `fnm use` with the included `.nvmrc`. Only the latest major of Expo and npm, or the one before it, is supported; `npm run check:versions` checks this and runs in CI.
 3. **Install dependencies** in the repo root:
    ```bash
    npm install
@@ -27,12 +27,12 @@ If you discover a security vulnerability, **do not open a public issue.** Report
 - **TypeScript:** New code must be written in TypeScript with accurate types (no `any` without justification).
 - **Deterministic behavior:** Cryptographic behavior must be deterministic and consistent across iOS, Android, web, and Node. Changes that affect output (e.g. key derivation, encryption format) require tests and documentation.
 - **Tests:** We use Jest. All logic-related PRs must include or update tests; run `npm test` before submitting.
-- **CI:** All commits must pass the CI pipeline (typecheck, lint, test, build). PRs are merged only when CI is green. CI runs for the default branch (`main`) and for pull requests targeting it; if the default branch is renamed, the workflow in `.github/workflows/ci.yml` must be updated.
+- **CI:** All commits must pass the CI pipeline (typecheck, lint, format check, test, build). PRs are merged only when CI is green. CI runs for the default branch (`main`) and for pull requests targeting it; if the default branch is renamed, the workflow in `.github/workflows/ci.yml` must be updated.
 
 ## Pull request process
 
 1. **Link an issue:** Reference an open issue in the PR (e.g. `Fixes #123`).
-2. **Linting:** Run `npm run lint` and fix any reported issues. Use the repo’s ESLint config.
+2. **Linting and formatting:** Run `npm run lint` and `npm run format:check` and fix any reported issues. Use the repo’s ESLint config.
 3. **Typecheck and build:** Run `npm run typecheck` and `npm run build` locally.
 4. **Documentation:** For new features or API changes, update the README and/or docs and add JSDoc where appropriate.
 5. **Review:** At least one maintainer must review and approve before merge. The `main` branch is protected; all changes land via pull request.

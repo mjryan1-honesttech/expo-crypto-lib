@@ -9,15 +9,15 @@
  *          -> HKDF-SHA256(info = ".../local")    -> 32-byte symmetric key
  */
 
-import { x25519 } from "@noble/curves/ed25519";
-import { hkdf } from "@noble/hashes/hkdf";
-import { sha256 } from "@noble/hashes/sha256";
+import { x25519 } from "@noble/curves/ed25519.js";
+import { hkdf } from "@noble/hashes/hkdf.js";
+import { sha256 } from "@noble/hashes/sha2.js";
 import {
   entropyToMnemonic,
   mnemonicToSeedSync,
   validateMnemonic,
 } from "@scure/bip39";
-import { wordlist } from "@scure/bip39/wordlists/english";
+import { wordlist } from "@scure/bip39/wordlists/english.js";
 
 import type { IRandomValues } from "./adapters/types";
 import { CryptoError } from "./errors";
@@ -25,8 +25,10 @@ import { CryptoError } from "./errors";
 /** 32 bytes of entropy produces a 24-word phrase. */
 const ENTROPY_BYTES = 32;
 
-const IDENTITY_INFO = "expo-crypto-lib/v2/identity";
-const LOCAL_INFO = "expo-crypto-lib/v2/local";
+const utf8 = new TextEncoder();
+
+const IDENTITY_INFO = utf8.encode("expo-crypto-lib/v2/identity");
+const LOCAL_INFO = utf8.encode("expo-crypto-lib/v2/local");
 
 export interface IdentityKeyPair {
   /** X25519 private scalar, 32 bytes. */

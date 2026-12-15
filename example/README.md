@@ -23,7 +23,7 @@ npm install expo@~<major>.0.0
 npx expo install --fix
 ```
 
-This app targets **SDK 57**. Scan with Expo Go's own scanner, not the system camera, and keep the phone on the same network as the dev server.
+This app targets **SDK 58**. Scan with Expo Go's own scanner, not the system camera, and keep the phone on the same network as the dev server.
 
 ## Bundle without a device
 
@@ -43,8 +43,9 @@ Biometric gating (`requireAuthentication`) is deliberately not exercised: `expo-
 
 ## Status
 
-Android, Expo Go **SDK 54**, physical device: **all 20 passed**. iOS: not yet run.
+Library 4.0.0 in Expo Go on **SDK 58**: **all 20 passed** on Android, in both of these runs.
 
-That device run predates the SDK 57 upgrade. On SDK 57 the app bundles cleanly for both
-Android and iOS, but **no device run has happened yet** — do not read the SDK 54 result as
-covering it.
+- Physical device: Samsung Galaxy S22+ on its current firmware, 2026-12-15.
+- Emulator: Android 16, Expo Go 58.0.7.
+
+iOS: not yet run, on any version.

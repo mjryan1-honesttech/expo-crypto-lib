@@ -12,18 +12,18 @@
     "bundle:ios": "expo export --platform ios --output-dir .expo-export"
   },
   "dependencies": {
-    "@scure/base": "^1.2.6",
-    "expo": "~57.0.9",
-    "expo-clipboard": "~57.0.1",
-    "expo-crypto": "~57.0.1",
-    "expo-crypto-lib": "^2.0.0",
-    "expo-secure-store": "~57.0.1",
-    "expo-status-bar": "~57.0.1",
-    "react": "19.2.3",
-    "react-native": "0.86.2"
+    "@scure/base": "^2.5.1",
+    "expo": "~58.1.1",
+    "expo-clipboard": "~58.0.4",
+    "expo-crypto": "~58.0.9",
+    "expo-crypto-lib": "^3.0.0",
+    "expo-secure-store": "~58.0.3",
+    "expo-status-bar": "~58.0.5",
+    "react": "19.3.0",
+    "react-native": "0.88.2"
   },
   "devDependencies": {
-    "@types/react": "~19.2.4",
+    "@types/react": "~19.3.0",
     "typescript": "~6.0.3"
   }
 }

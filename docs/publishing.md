@@ -6,7 +6,7 @@ This document describes **how to list and publish** the package so others can in
 
 ## Pre-publish checklist
 
-1. **Node and npm**: Use Node 22+ with npm 11 or 12 (enforced by `devEngines`). Run `nvm use` or `fnm use` with the included `.nvmrc`.
+1. **Node and npm**: Use Node 22.12+ with npm 11 or 12 (enforced by `devEngines`). Run `nvm use` or `fnm use` with the included `.nvmrc`.
 2. **Build**: From the root of this repository run `npm run build` and ensure `dist/` is up to date.
 3. **Version**: Bump `version` in `package.json` (e.g. follow [Semantic Versioning](https://semver.org/)).
 4. **Access**: For **scoped** packages (`@scope/expo-crypto-lib`), confirm you have publish rights for that scope (npm org or GitHub org).
@@ -27,9 +27,14 @@ This document describes **how to list and publish** the package so others can in
 
 ### 2. Publish
 
+Build first. The repository's `.npmrc` sets `ignore-scripts=true`, so the `prepublishOnly`
+build does not run by itself. The release workflow builds explicitly before it publishes.
+
 From the root of this repository:
 
 ```bash
+npm run build
+
 # If unscoped
 npm publish
 
@@ -37,7 +42,13 @@ npm publish
 npm publish --access public
 ```
 
-Only files listed in `package.json` `"files"` (and always `package.json` and `README`) are included; the repo uses `dist`, `docs`, and `LICENSE`.
+Only files listed in `package.json` `"files"` (and always `package.json` and `README`) are included. This repo lists `dist`, `expo-module.config.json`, `README.md`, `CHANGELOG.md`, `LICENSE`, and the consumer-facing docs **individually** — `docs/getting-started.md`, `docs/use-cases.md`, `docs/v1-to-v2.md`, and `docs/v2-to-v3.md`.
+
+> **Adding a doc does not publish it.** The list is explicit rather than a blanket `docs`
+> entry, so that this file — which is maintainer-only — stays out of the tarball. The
+> trade-off is that a new consumer-facing doc must be added to `files` by hand or it ships
+> to nobody. The `pack` CI job asserts both the expected entries and the absence of this
+> file.
 
 ### 3. Install for consumers
 
@@ -86,6 +97,7 @@ Or set in `.npmrc` (do not commit secrets; use env vars in CI):
 From the root of this repository:
 
 ```bash
+npm run build
 npm publish
 ```
 
@@ -196,7 +208,7 @@ Nothing is published without that click, and a push that does not change the ver
 ### Two workflow details that are easy to undo by accident
 
 - **No `registry-url` on `actions/setup-node` in the publishing jobs.** When `registry-url` is set, setup-node always writes `_authToken=${NODE_AUTH_TOKEN}` into `.npmrc`. With no token supplied, npm uses setup-node's literal placeholder instead of performing the OIDC exchange, and the registry answers `E404` — which is what happened on the first 2.0.0 attempt. See [actions/setup-node#1551](https://github.com/actions/setup-node/issues/1551). npm already defaults to registry.npmjs.org, so the input is unnecessary. There is no `auth-token-line` input to disable the behaviour; that is a proposal in the issue, not a shipped option.
-- **Node 24 in the publishing jobs.** Trusted publishing requires Node ≥ 22.14.0. The rest of CI tests on Node 22 and 24, which is unrelated.
+- **Node 24 in the publishing jobs.** Trusted publishing requires Node ≥ 22.14.0. The rest of CI tests on Node 22, 24, and 26, which is unrelated.
 
 ### Manual tag release (still supported)
 
@@ -205,7 +217,7 @@ Nothing is published without that click, and a push that does not change the ver
    - Bump version: `npm version patch` (or `minor` / `major`).
    - Push the version commit: `git push origin main`.
 3. Create and push the tag (same version as `package.json`):
-   `git tag v2.0.1 && git push origin v2.0.1`
+   `git tag "v$(node -p "require('./package.json').version")" && git push origin --tags`
 4. **Publish Package** starts and waits on the `release` environment. After a reviewer approves, it runs typecheck, lint, tests, and build, then publishes. It does not create a tag on this path — you already did.
 
 Pushing a `v*` tag therefore does not publish on its own — the approval is still required.
@@ -220,7 +232,7 @@ For a private npm-compatible registry (e.g. Azure Artifacts, Verdaccio, Nexus):
 
 1. Set `publishConfig.registry` (and optionally `publishConfig.scope`) in `package.json`, or configure registry in `.npmrc`.
 2. Ensure you are logged in (or have token) for that registry.
-3. Run `npm publish` from the root of this repository.
+3. Run `npm run build`, then `npm publish`, from the root of this repository.
 4. Document for your team how to set the registry and auth so they can run `npm install @scope/expo-crypto-lib`.
 
 No automation (e.g. GitHub Actions) is described here; this doc is limited to the steps to list and publish the package so others can use it.

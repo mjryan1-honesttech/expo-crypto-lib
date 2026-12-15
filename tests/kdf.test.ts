@@ -147,6 +147,23 @@ describe("kdf", () => {
       expect(toHex(a.publicKey)).toBe(toHex(b.publicKey));
     });
 
+    // Pinned from the published 3.0.0 build. These catch any change to the HKDF
+    // inputs (salt, info labels, hash), which would silently give every existing
+    // user a different identity and make their at-rest data undecryptable.
+    it("derives the same keys as 3.0.0 for a fixed phrase", () => {
+      const seed = mnemonicToSeed(VECTORS[0][1]);
+      const identity = deriveIdentityKeyPair(seed);
+      expect(toHex(identity.privateKey)).toBe(
+        "d8d2b3b3eea5f0bb74175e328aa5b202ab5ae5e7c9f4f4f083e4065bf0b98f0f",
+      );
+      expect(toHex(identity.publicKey)).toBe(
+        "6fbae1d595d4e6bcbfd340554984b25f73e857ed0d657d9a13bbb70ae8e35421",
+      );
+      expect(toHex(deriveLocalKey(seed))).toBe(
+        "d0056cef17e4aa29e8e07c35c1de882a6b812eb88799aaa39ef21eea47828c71",
+      );
+    });
+
     it("derives different identities from different phrases", () => {
       const a = deriveIdentityKeyPair(mnemonicToSeed(VECTORS[0][1]));
       const b = deriveIdentityKeyPair(mnemonicToSeed(VECTORS[1][1]));

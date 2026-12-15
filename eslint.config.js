@@ -1,2 +1,4 @@
-const baseConfig = require('expo-module-scripts/eslint.config.base');
-module.exports = [...baseConfig];
+const tseslint = require('typescript-eslint');
+
+// Formatting is checked separately by `npm run format:check` (prettier).
+module.exports = tseslint.config(tseslint.configs.recommended);

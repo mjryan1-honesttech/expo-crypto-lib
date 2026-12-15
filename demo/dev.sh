@@ -9,7 +9,7 @@
 #   ./dev.sh stop             kill a server left holding the port
 #
 # Scan with Expo Go's own scanner, not the system camera. Expo Go ships one
-# version per SDK and this app targets SDK 54, so the client's major must match.
+# version per SDK and this app targets SDK 58, so the client's major must match.
 
 set -euo pipefail
 
