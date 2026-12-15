@@ -12,6 +12,11 @@ updates:
     groups:
       dev-dependencies:
         dependency-type: "development"
+    # ts-jest and typescript-eslint do not accept TypeScript 7 yet, so a major bump cannot
+    # install. Remove this rule when issue #26 is done.
+    ignore:
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
