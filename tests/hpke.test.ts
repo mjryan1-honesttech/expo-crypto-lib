@@ -6,7 +6,7 @@
  * (mode 0, kem_id 32, kdf_id 1, aead_id 3)
  */
 
-import { x25519 } from "@noble/curves/ed25519";
+import { x25519 } from "@noble/curves/ed25519.js";
 
 import { createNodeRandomValues } from "../src/adapters/nodeAdapter";
 import { CryptoError } from "../src/errors";

@@ -1,13 +1,13 @@
 name: CI
 
-# Runs for the default branch (main) and for PRs targeting it, plus a weekly run so
-# the version policy (see the `versions` job) notices a new Expo SDK or npm major
-# even when nothing is being pushed.
+# Runs for the default branch (main) and for PRs targeting it or a release branch, plus
+# a weekly run so the version policy (see the `versions` job) notices a new Expo SDK or
+# npm major even when nothing is being pushed.
 on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    branches: [main, 'release/**']
   schedule:
     - cron: '0 9 * * 1'
   workflow_dispatch:
@@ -29,27 +29,30 @@ jobs:
     timeout-minutes: 20
     strategy:
       matrix:
-        node-version: ['22', '24']
+        node-version: ['22', '24', '26']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      # Deliberately no `cache: 'npm'`. That input makes setup-node run
-      # `npm config get cache` using the npm *bundled with Node*, before the pinned npm
-      # below is installed. Node 22 bundles npm 10.9.8, which is outside the supported
-      # range, and devEngines rejects it (EBADDEVENGINES) on any npm command — so the
-      # job died in this step. `npm install -g` does not trigger that check, which is
-      # why the bootstrap itself is fine. Do not re-add the cache input.
+      # Deliberately no npm caching. Caching makes setup-node run `npm config get cache`
+      # using the npm *bundled with Node*, before the pinned npm below is installed.
+      # Node 22 bundles npm 10.9.8, which is outside the supported range, and devEngines
+      # rejects it (EBADDEVENGINES) on any npm command, so the job dies in this step.
+      # `npm install -g` does not trigger that check, which is why the bootstrap itself
+      # is fine. setup-node 5 and later turn caching on by themselves when devEngines
+      # names npm, so `package-manager-cache: false` is required on every setup-node
+      # step. Do not remove it, and do not add the `cache` input.
       - name: Setup Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
+          package-manager-cache: false
 
       # npm 12 requires Node ^22.22.2 || ^24.15.0 || >=26.0.0, which is why Node 20 is
       # no longer in the matrix (it also went end-of-life on 2026-04-30). Keep this
       # version in step with the same pin in publish.yml; check-versions.mjs fails the
       # build if the two ever disagree.
       - name: Use npm 12
-        run: npm install -g npm@12.0.2
+        run: npm install -g npm@12.2.3
 
       - name: Install dependencies
         run: npm ci
@@ -61,7 +64,7 @@ jobs:
         env:
           CI: true
 
-      - name: Typecheck, lint, and build (Node 24)
+      - name: Typecheck, lint, and build (Node 24 and 26)
         if: matrix.node-version != '22'
         run: npm run typecheck && npm run lint -- --max-warnings 0 && npm run build
         env:
@@ -75,15 +78,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # No `cache: 'npm'` — see the note in the check job above.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
+          package-manager-cache: false
 
       - name: Use npm 12
-        run: npm install -g npm@12.0.2
+        run: npm install -g npm@12.2.3
 
       - run: npm ci
 
@@ -93,42 +97,86 @@ jobs:
   security:
     name: Security (audit)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # No `cache: 'npm'` — see the note in the check job above.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
+          package-manager-cache: false
 
       - name: Use npm 12
-        run: npm install -g npm@12.0.2
+        run: npm install -g npm@12.2.3
 
       - run: npm ci
 
-      - name: Audit dependencies
+      # Two tiers, because the blast radii are not comparable. Only @noble/* and
+      # @scure/* reach consumers, and that set is small enough to hold to a strict
+      # threshold. The dev tree carries the Expo toolchain, whose moderate advisories
+      # recur and are frequently not resolvable from here.
+      - name: Audit production dependencies (what consumers install)
+        run: npm audit --omit=dev --audit-level=low
+
+      - name: Audit the full dev tree
         run: npm audit --audit-level=high
+
+      # Advisories say nothing about integrity: this is the check that would catch a
+      # tampered or re-published tarball. It needs a real node_modules — with
+      # --package-lock-only it reports "no dependencies to audit" — so it must stay
+      # after npm ci.
+      - name: Verify registry signatures and attestations
+        run: npm audit signatures
+
+      # The two example apps, audited straight from a lockfile with no install.
+      #
+      # `high` is the only workable threshold for them. Both carry the same 10 moderate
+      # advisories, all tracing to one upstream uuid issue (GHSA-w5hq-g745-h8pq) reached
+      # through xcode -> @expo/prebuild-config -> @expo/cli -> expo. npm's proposed fix
+      # is expo@46.0.21, an eleven-major downgrade, so `moderate` would fail here every
+      # run with no remedy available.
+      - name: Audit demo/
+        working-directory: demo
+        run: npm audit --package-lock-only --audit-level=high
+
+      # example/ deliberately commits no lockfile (the library is installed there with
+      # --no-save), so one is synthesized purely to audit against. Consequence: this
+      # step resolves fresh versions on every run and can therefore go red with no
+      # commit, the same way the versions job can.
+      - name: Audit example/
+        working-directory: example
+        run: |
+          npm install --package-lock-only --ignore-scripts
+          npm audit --package-lock-only --audit-level=high
 
   pack:
     name: Verify npm pack (publish contents)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # No `cache: 'npm'` — see the note in the check job above.
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
+          package-manager-cache: false
 
       - name: Use npm 12
-        run: npm install -g npm@12.0.2
+        run: npm install -g npm@12.2.3
 
       - name: Install dependencies and build
         run: npm ci && npm run build
 
       # Guards package.json "files" and critical entries for published consumers.
+      #
+      # `files` lists the consumer docs individually rather than the whole docs/ directory,
+      # so that docs/publishing.md — maintainer-only — stays out of the tarball. The
+      # trade-off is that a new doc ships to nobody unless it is added by hand, so the
+      # positive checks below are what catch that, and the negative check is what keeps
+      # the exclusion honest.
       - name: Verify tarball includes dist, config, and docs
         run: |
           set -e
@@ -138,3 +186,8 @@ jobs:
           grep -q 'expo-module.config.json' pack-list.txt || (echo "Missing expo-module.config.json" && exit 1)
           grep -q 'README.md' pack-list.txt || (echo "Missing README.md" && exit 1)
           grep -q 'package.json' pack-list.txt || (echo "Missing package.json" && exit 1)
+          grep -q 'CHANGELOG.md' pack-list.txt || (echo "Missing CHANGELOG.md" && exit 1)
+          for doc in getting-started use-cases v1-to-v2 v2-to-v3 v3-to-v4; do
+            grep -q "docs/$doc.md" pack-list.txt || (echo "Missing docs/$doc.md" && exit 1)
+          done
+          ! grep -q 'docs/publishing.md' pack-list.txt || (echo "docs/publishing.md is maintainer-only and must not be published" && exit 1)

@@ -1,6 +1,6 @@
 // API-only module: run tests in Node only (no iOS/Android React Native setup).
-// expo-module-scripts 55 no longer exports `createJestPreset`, so the TypeScript
-// transform it used to wire up is configured here directly.
+// The TypeScript transform is configured here directly, on top of jest-expo's
+// Node preset.
 const nodePreset = require('jest-expo/node/jest-preset');
 
 module.exports = {
@@ -11,7 +11,8 @@ module.exports = {
     '^.+\\.tsx?$': ['ts-jest', { tsconfig: { types: ['jest', 'node'] } }],
     ...nodePreset.transform,
   },
+  // @noble/* and @scure/* publish ES modules only, so Jest has to transform them.
+  transformIgnorePatterns: ['/node_modules/(?!(@noble|@scure)/)'],
   roots: ['<rootDir>/tests'],
   testMatch: ['**/*.test.ts'],
-  prettierPath: require.resolve('jest-snapshot-prettier'),
 };
