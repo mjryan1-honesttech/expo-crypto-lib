@@ -43,8 +43,9 @@ Biometric gating (`requireAuthentication`) is deliberately not exercised: `expo-
 
 ## Status
 
-Android, Expo Go **SDK 54**, physical device: **all 20 passed**. iOS: not yet run.
+Android, Expo Go **SDK 58** (58.0.7), Android 16 emulator, library 4.0.0: **all 20 passed**.
+iOS: not yet run.
 
-That device run predates the SDK 57 and 58 upgrades. On SDK 58 the app bundles cleanly for both
-Android and iOS, but **no device run has happened yet** — do not read the SDK 54 result as
-covering it.
+The last run on a physical device was Android on Expo Go SDK 54, which predates the SDK 57 and
+58 upgrades. An emulator runs the same Expo Go and Hermes, but it is not real hardware, so
+**no physical device run has happened on SDK 58 yet**.

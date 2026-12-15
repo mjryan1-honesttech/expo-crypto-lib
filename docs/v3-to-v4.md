@@ -133,9 +133,10 @@ in [v2 to v3](v2-to-v3.md#3-why-the-floor-has-no-ceiling).
 
 ## Open caveats
 
-- **4.0.0 has not been run on a physical device.** Both bundled apps bundle for Android and
-  iOS on SDK 58, but the last device run of the 20-check harness was on SDK 54. iOS has
-  never been verified on any version.
+- **4.0.0 has not been run on a physical device.** The 20-check harness passes on SDK 58 in
+  Expo Go on an Android 16 emulator, and both bundled apps bundle for Android and iOS, but
+  the last run on a physical device was on SDK 54. iOS has never been verified on any
+  version.
 - `demo/` installs `expo-crypto-lib` from npm, so it runs 3.0.0 until 4.0.0 is published.
   `example/` packs the working tree and is the app that exercises this release.
 - The production dependencies audit clean. The development tree carries moderate advisories
