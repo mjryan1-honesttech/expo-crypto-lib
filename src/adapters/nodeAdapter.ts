@@ -31,13 +31,15 @@ export function createNodeKeyStorage(): IKeyStorage {
  * referenced anywhere reachable from the package entry point breaks React
  * Native bundling outright — even on a branch that could never execute there.
  * `globalThis.crypto` has been available since Node 19, below this package's
- * Node 20.19.4 floor, so the fallback bought nothing.
+ * Node 22.12 floor, so the fallback bought nothing.
  */
 export function createNodeRandomValues(): IRandomValues {
+  // Probed untyped: the runtime may not provide it, which is what is checked next.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const crypto = (globalThis as any).crypto;
   if (!crypto || typeof crypto.getRandomValues !== "function") {
     throw new Error(
-      "expo-crypto-lib: No global crypto.getRandomValues available. Use Node 20.19.4+ or polyfill globalThis.crypto.",
+      "expo-crypto-lib: No global crypto.getRandomValues available. Use Node 22.12+ or polyfill globalThis.crypto.",
     );
   }
   // Web Crypto requires its own receiver.

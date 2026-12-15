@@ -11,6 +11,7 @@
  */
 
 import { xchacha20poly1305 } from "@noble/ciphers/chacha.js";
+import { concatBytes } from "@noble/hashes/utils.js";
 
 import type { IRandomValues } from "./adapters/types";
 import { CryptoError } from "./errors";
@@ -36,7 +37,7 @@ export function sealLocal(
   const ciphertext = xchacha20poly1305(localKey, nonce, header).encrypt(
     plaintext,
   );
-  return concat(header, nonce, ciphertext);
+  return concatBytes(header, nonce, ciphertext);
 }
 
 /** Decrypt an envelope produced by sealLocal. */
@@ -72,7 +73,7 @@ export function sealTo(
     header,
     random,
   );
-  return concat(header, enc, ciphertext);
+  return concatBytes(header, enc, ciphertext);
 }
 
 /** Decrypt an envelope produced by sealTo, using our own private key. */
@@ -141,16 +142,4 @@ function checkHeader(envelope: Uint8Array): void {
       `Unknown envelope mode 0x${envelope[1].toString(16).padStart(2, "0")}`,
     );
   }
-}
-
-function concat(...parts: Uint8Array[]): Uint8Array {
-  let length = 0;
-  for (const part of parts) length += part.length;
-  const out = new Uint8Array(length);
-  let offset = 0;
-  for (const part of parts) {
-    out.set(part, offset);
-    offset += part.length;
-  }
-  return out;
 }

@@ -13,6 +13,7 @@ import { chacha20poly1305 } from "@noble/ciphers/chacha.js";
 import { x25519 } from "@noble/curves/ed25519.js";
 import { expand, extract } from "@noble/hashes/hkdf.js";
 import { sha256 } from "@noble/hashes/sha2.js";
+import { concatBytes } from "@noble/hashes/utils.js";
 
 import type { IRandomValues } from "./adapters/types";
 import { CryptoError } from "./errors";
@@ -35,8 +36,8 @@ export const N_ENC = 32;
 const utf8 = new TextEncoder();
 
 const HPKE_V1 = utf8.encode("HPKE-v1");
-const KEM_SUITE_ID = concat(utf8.encode("KEM"), i2osp2(KEM_ID));
-const HPKE_SUITE_ID = concat(
+const KEM_SUITE_ID = concatBytes(utf8.encode("KEM"), i2osp2(KEM_ID));
+const HPKE_SUITE_ID = concatBytes(
   utf8.encode("HPKE"),
   i2osp2(KEM_ID),
   i2osp2(KDF_ID),
@@ -105,7 +106,7 @@ export function encap(
   const dh = sharedSecretOrThrow(ephemeralPrivateKey, recipientPublicKey);
   return {
     enc,
-    sharedSecret: extractAndExpand(dh, concat(enc, recipientPublicKey)),
+    sharedSecret: extractAndExpand(dh, concatBytes(enc, recipientPublicKey)),
   };
 }
 
@@ -122,7 +123,7 @@ export function decap(
   }
   const dh = sharedSecretOrThrow(recipientPrivateKey, enc);
   const recipientPublicKey = x25519.getPublicKey(recipientPrivateKey);
-  return extractAndExpand(dh, concat(enc, recipientPublicKey));
+  return extractAndExpand(dh, concatBytes(enc, recipientPublicKey));
 }
 
 /**
@@ -136,7 +137,7 @@ export function keySchedule(
   const empty = new Uint8Array(0);
   const pskIdHash = labeledExtract(empty, "psk_id_hash", empty, HPKE_SUITE_ID);
   const infoHash = labeledExtract(empty, "info_hash", info, HPKE_SUITE_ID);
-  const context = concat(new Uint8Array([MODE_BASE]), pskIdHash, infoHash);
+  const context = concatBytes(new Uint8Array([MODE_BASE]), pskIdHash, infoHash);
 
   const secret = labeledExtract(sharedSecret, "secret", empty, HPKE_SUITE_ID);
   return {
@@ -165,7 +166,7 @@ function labeledExtract(
 ): Uint8Array {
   return extract(
     sha256,
-    concat(HPKE_V1, suiteId, utf8.encode(label), ikm),
+    concatBytes(HPKE_V1, suiteId, utf8.encode(label), ikm),
     salt,
   );
 }
@@ -180,7 +181,7 @@ function labeledExpand(
   return expand(
     sha256,
     prk,
-    concat(i2osp2(length), HPKE_V1, suiteId, utf8.encode(label), info),
+    concatBytes(i2osp2(length), HPKE_V1, suiteId, utf8.encode(label), info),
     length,
   );
 }
@@ -203,16 +204,4 @@ function sharedSecretOrThrow(
 /** I2OSP(n, 2): two-byte big-endian integer. */
 function i2osp2(n: number): Uint8Array {
   return new Uint8Array([(n >> 8) & 0xff, n & 0xff]);
-}
-
-function concat(...parts: Uint8Array[]): Uint8Array {
-  let length = 0;
-  for (const part of parts) length += part.length;
-  const out = new Uint8Array(length);
-  let offset = 0;
-  for (const part of parts) {
-    out.set(part, offset);
-    offset += part.length;
-  }
-  return out;
 }
