@@ -31,7 +31,7 @@ jobs:
       matrix:
         node-version: ['22', '24', '26']
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Deliberately no npm caching. Caching makes setup-node run `npm config get cache`
       # using the npm *bundled with Node*, before the pinned npm below is installed.
@@ -42,7 +42,7 @@ jobs:
       # names npm, so `package-manager-cache: false` is required on every setup-node
       # step. Do not remove it, and do not add the `cache` input.
       - name: Setup Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node-version }}
           package-manager-cache: false
@@ -57,18 +57,16 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # The full suite runs on the lower Node version to keep CI fast.
-      - name: Typecheck, lint, test, and build (Node 22)
-        if: matrix.node-version == '22'
+      - name: Typecheck, lint, format check, test, and build
         run: npm run ci
         env:
           CI: true
 
-      - name: Typecheck, lint, and build (Node 24 and 26)
-        if: matrix.node-version != '22'
-        run: npm run typecheck && npm run lint -- --max-warnings 0 && npm run build
-        env:
-          CI: true
+      # Jest compiles the ES-module-only crypto dependencies before it runs them, so the
+      # suite above never loads the package the way a Node consumer does. This step does:
+      # a plain require() of the built dist, on every Node version in the matrix.
+      - name: Load the built package in plain Node
+        run: node scripts/smoke-dist.cjs
 
   # Fails when a tracked Expo package or npm is declared outside its latest major (N)
   # or the one before it (N-1). This queries the registry, so it can go red on a day
@@ -78,10 +76,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # No `cache: 'npm'` — see the note in the check job above.
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
           package-manager-cache: false
@@ -99,10 +97,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # No `cache: 'npm'` — see the note in the check job above.
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
           package-manager-cache: false
@@ -114,8 +112,8 @@ jobs:
 
       # Two tiers, because the blast radii are not comparable. Only @noble/* and
       # @scure/* reach consumers, and that set is small enough to hold to a strict
-      # threshold. The dev tree carries the Expo toolchain, whose moderate advisories
-      # recur and are frequently not resolvable from here.
+      # threshold. The dev tree carries the test and lint toolchain, whose moderate
+      # advisories recur and are frequently not resolvable from here.
       - name: Audit production dependencies (what consumers install)
         run: npm audit --omit=dev --audit-level=low
 
@@ -155,11 +153,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # No `cache: 'npm'` — see the note in the check job above.
       - name: Setup Node.js 22
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
           package-manager-cache: false
@@ -191,3 +189,15 @@ jobs:
             grep -q "docs/$doc.md" pack-list.txt || (echo "Missing docs/$doc.md" && exit 1)
           done
           ! grep -q 'docs/publishing.md' pack-list.txt || (echo "docs/publishing.md is maintainer-only and must not be published" && exit 1)
+
+      # engines.node says >=22.12.0, the first release that can require() the ES-module-only
+      # crypto dependencies from the CommonJS build. npm 12 does not run on 22.12.0, so the
+      # build above happens on a current Node 22 and only the load is repeated here.
+      - name: Setup Node.js 22.12.0 (the engines floor)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.12.0'
+          package-manager-cache: false
+
+      - name: Load the built package on the engines floor
+        run: node scripts/smoke-dist.cjs
