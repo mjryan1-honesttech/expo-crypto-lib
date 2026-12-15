@@ -43,9 +43,9 @@ Biometric gating (`requireAuthentication`) is deliberately not exercised: `expo-
 
 ## Status
 
-Android, Expo Go **SDK 58** (58.0.7), Android 16 emulator, library 4.0.0: **all 20 passed**.
-iOS: not yet run.
+Library 4.0.0 in Expo Go on **SDK 58**: **all 20 passed** on Android, in both of these runs.
 
-The last run on a physical device was Android on Expo Go SDK 54, which predates the SDK 57 and
-58 upgrades. An emulator runs the same Expo Go and Hermes, but it is not real hardware, so
-**no physical device run has happened on SDK 58 yet**.
+- Physical device: Samsung Galaxy S22+ on its current firmware, 2026-12-15.
+- Emulator: Android 16, Expo Go 58.0.7.
+
+iOS: not yet run, on any version.
