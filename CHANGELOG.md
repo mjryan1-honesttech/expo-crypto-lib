@@ -8,7 +8,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 History before 3.0.0 lives in the migration guides rather than here, because the detail
 matters more than a list: [v1 to v2](docs/v1-to-v2.md) and [v2 to v3](docs/v2-to-v3.md).
 
-## [4.0.0] - Unreleased
+## [4.0.0] - 2026-12-14
 
 No change to cryptographic output or to the API. Data written by 2.0.0 and 3.0.0 is fully
 readable, and existing recovery phrases derive the same keys. See [v3 to v4](docs/v3-to-v4.md).
