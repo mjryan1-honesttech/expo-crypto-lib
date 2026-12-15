@@ -19,7 +19,9 @@ import { readFile } from 'node:fs/promises';
 import semver from 'semver';
 
 const MANIFESTS = ['package.json', 'example/package.json', 'demo/package.json'];
-const BLOCKS = ['dependencies', 'devDependencies', 'peerDependencies'];
+// peerDependencies are deliberately not gated. The published peer floor moves only when
+// the code needs a newer SDK, so that a new Expo release does not force a new major here.
+const BLOCKS = ['dependencies', 'devDependencies'];
 const WORKFLOWS = ['.github/workflows/ci.yml', '.github/workflows/publish.yml'];
 
 // This repo's own package, which is a dependency of demo/ and is not version-gated here.
