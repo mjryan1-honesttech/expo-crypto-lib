@@ -27,9 +27,14 @@ This document describes **how to list and publish** the package so others can in
 
 ### 2. Publish
 
+Build first. The repository's `.npmrc` sets `ignore-scripts=true`, so the `prepublishOnly`
+build does not run by itself. The release workflow builds explicitly before it publishes.
+
 From the root of this repository:
 
 ```bash
+npm run build
+
 # If unscoped
 npm publish
 
@@ -92,6 +97,7 @@ Or set in `.npmrc` (do not commit secrets; use env vars in CI):
 From the root of this repository:
 
 ```bash
+npm run build
 npm publish
 ```
 
@@ -226,7 +232,7 @@ For a private npm-compatible registry (e.g. Azure Artifacts, Verdaccio, Nexus):
 
 1. Set `publishConfig.registry` (and optionally `publishConfig.scope`) in `package.json`, or configure registry in `.npmrc`.
 2. Ensure you are logged in (or have token) for that registry.
-3. Run `npm publish` from the root of this repository.
+3. Run `npm run build`, then `npm publish`, from the root of this repository.
 4. Document for your team how to set the registry and auth so they can run `npm install @scope/expo-crypto-lib`.
 
 No automation (e.g. GitHub Actions) is described here; this doc is limited to the steps to list and publish the package so others can use it.

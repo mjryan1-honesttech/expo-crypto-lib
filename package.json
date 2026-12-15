@@ -7,9 +7,10 @@
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src tests",
+    "lint": "eslint src tests --max-warnings 0",
+    "format:check": "prettier --check --end-of-line auto src tests",
     "test": "jest --runInBand",
-    "ci": "npm run typecheck && npm run lint -- --max-warnings 0 && npm run test && npm run build",
+    "ci": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run build",
     "check:versions": "node scripts/check-versions.mjs",
     "prepublishOnly": "npm run build"
   },
@@ -63,7 +64,7 @@
     }
   },
   "overrides": {
-    "minimatch": "^11.0.13"
+    "minimatch": "^11.0.8"
   },
   "repository": {
     "type": "git",
@@ -74,16 +75,16 @@
     "url": "https://github.com/mjryan1-honesttech/expo-crypto-lib/issues"
   },
   "dependencies": {
-    "@noble/ciphers": "^2.5.0",
-    "@noble/curves": "^2.5.0",
-    "@noble/hashes": "^2.5.0",
-    "@scure/base": "^2.5.1",
-    "@scure/bip39": "^2.5.0"
+    "@noble/ciphers": "2.5.0",
+    "@noble/curves": "2.5.0",
+    "@noble/hashes": "2.5.0",
+    "@scure/base": "2.5.1",
+    "@scure/bip39": "2.5.0"
   },
   "peerDependencies": {
-    "expo": ">=57.0.0",
-    "expo-crypto": ">=57.0.0",
-    "expo-secure-store": ">=57.0.0",
+    "expo": ">=56.0.0",
+    "expo-crypto": ">=56.0.0",
+    "expo-secure-store": ">=56.0.0",
     "react-native": "*"
   },
   "peerDependenciesMeta": {
@@ -102,17 +103,14 @@
   },
   "devDependencies": {
     "@types/jest": "^30.0.0",
-    "@types/node": "^26.6.12",
-    "@typescript-eslint/parser": "^8.76.0",
-    "babel-preset-expo": "~58.0.30",
-    "eslint": "^10.17.0",
-    "eslint-config-universe": "^16.1.2",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
     "jest": "^30.5.2",
-    "jest-expo": "~58.0.16",
-    "prettier": "^3.10.3",
+    "prettier": "^3.10.2",
     "semver": "^7.8.6",
     "ts-jest": "^29.4.15",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0"
   },
   "exports": {
     ".": {

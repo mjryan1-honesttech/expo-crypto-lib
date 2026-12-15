@@ -49,12 +49,9 @@ type SecureStoreModule = {
 
 function getExpoSecureStore(): SecureStoreModule {
   try {
-    const SecureStore = require("expo-secure-store");
-    return {
-      getItemAsync: SecureStore.getItemAsync ?? SecureStore.getItem,
-      setItemAsync: SecureStore.setItemAsync ?? SecureStore.setItem,
-      deleteItemAsync: SecureStore.deleteItemAsync ?? SecureStore.removeItem,
-    };
+    // Lazy on purpose: the Expo peers are optional and do not exist in Node.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    return require("expo-secure-store");
   } catch (err) {
     throw new Error(
       `${EXPO_SECURE_STORE_HINT}\nOriginal error: ${err instanceof Error ? err.message : String(err)}`,
@@ -66,11 +63,9 @@ function getExpoCrypto(): {
   getRandomValues: (array: ArrayBufferView) => ArrayBufferView;
 } {
   try {
-    const Crypto = require("expo-crypto");
-    return {
-      getRandomValues:
-        Crypto.getRandomValues ?? ((array: ArrayBufferView) => array),
-    };
+    // Lazy on purpose: the Expo peers are optional and do not exist in Node.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    return require("expo-crypto");
   } catch (err) {
     throw new Error(
       `${EXPO_CRYPTO_HINT}\nOriginal error: ${err instanceof Error ? err.message : String(err)}`,

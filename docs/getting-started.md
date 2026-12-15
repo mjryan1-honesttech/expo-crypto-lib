@@ -7,8 +7,8 @@ This document explains **where the library lives**, **how to install and build i
 ## Requirements
 
 - **Node:** 22.12 or newer (for building, testing, and Node runtime usage). Use `nvm use` or `fnm use` with the included `.nvmrc`.
-- **Expo / React Native:** Expo SDK 57 or 58 (React Native 0.86+) with the **Hermes** engine (X25519 requires `BigInt`). When using the Expo adapters (`createExpoKeyStorage`, `createExpoRandomValues`), your app must have `expo`, `expo-crypto`, `expo-secure-store`, and `react-native` installed (typically already present in an Expo project).
-- **Version policy:** only the latest major of Expo and npm, or the one before it (N and N-1), is supported. `npm run check:versions` enforces this and runs in CI. On Expo SDK 56, use `expo-crypto-lib@3`; on SDK 55 or older, use `expo-crypto-lib@2`.
+- **Expo / React Native:** Expo SDK 56 or newer (React Native 0.85+) with the **Hermes** engine (X25519 requires `BigInt`). When using the Expo adapters (`createExpoKeyStorage`, `createExpoRandomValues`), your app must have `expo`, `expo-crypto`, `expo-secure-store`, and `react-native` installed (typically already present in an Expo project).
+- **Version policy:** the Expo SDK floor is 56 and moves only when the code needs a newer SDK. The package is developed and verified on SDK 58. The bundled apps and the npm version used for development stay on the latest major or the one before it (N and N-1); `npm run check:versions` enforces that and runs in CI. On SDK 55 or older, use `expo-crypto-lib@2`.
 
 ---
 
