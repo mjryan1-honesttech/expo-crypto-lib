@@ -15,19 +15,26 @@ readable, and existing recovery phrases derive the same keys. See [v3 to v4](doc
 
 ### Changed
 
-- **Breaking:** `peerDependencies` on `expo`, `expo-crypto`, and `expo-secure-store` moved
-  from `>=56.0.0` to `>=57.0.0`, following the release of Expo SDK 58. Installing on SDK 56
-  or older now fails with `ERESOLVE`. Use `expo-crypto-lib@3` on SDK 56.
 - **Breaking:** `@noble/ciphers`, `@noble/curves`, `@noble/hashes`, `@scure/base`, and
   `@scure/bip39` moved from 1.x to 2.x, which are published as ES modules only. Jest suites
   that import this package must allow `@noble` and `@scure` through `transformIgnorePatterns`.
 - **Breaking:** `engines.node` raised from `>=22.0.0` to `>=22.12.0`, the first release that
   can `require()` an ES module. Older Node versions fail to load the package with
   `ERR_REQUIRE_ESM`.
+- The five cryptographic dependencies are declared as exact versions instead of `^` ranges,
+  the same way those packages pin each other. Updates to them reach consumers through
+  releases of this package.
+- The `peerDependencies` floor stays at `>=56.0.0`, and from this release it moves only when
+  the code needs a newer Expo SDK. A new SDK no longer forces a new major. The N and N-1
+  window still governs the bundled apps and the npm version used for development.
 - The bundled `example/` and `demo/` apps moved from Expo SDK 57 to 58.
-- Development tooling no longer goes through `expo-module-scripts`. Jest 30, `jest-expo` 58,
-  and ESLint 10 are direct dependencies.
-- CI tests Node 26 alongside 22 and 24, and runs for pull requests into `release/**` branches.
+- Development tooling no longer goes through `expo-module-scripts`, `jest-expo`, or
+  `eslint-config-universe`. Tests run on Jest 30 with `ts-jest`, lint on ESLint 10 with
+  `typescript-eslint`, and formatting is checked by Prettier directly. The development
+  dependency tree went from over 1,000 packages to under 400.
+- CI runs the full suite on Node 22, 24, and 26, loads the built package in plain Node on
+  each, and again on Node 22.12.0, the `engines` floor. It also runs for pull requests into
+  `release/**` branches.
 - The published tarball no longer includes `docs/publishing.md`, which is maintainer-only.
 
 ### Added
@@ -36,6 +43,17 @@ readable, and existing recovery phrases derive the same keys. See [v3 to v4](doc
   by 3.0.0.
 - Registry signature and attestation verification in CI, and tiered dependency auditing
   that holds production dependencies to a stricter threshold than build tooling.
+
+### Security
+
+- `createExpoRandomValues()` no longer falls back to returning the buffer unfilled when
+  `expo-crypto` exposes no `getRandomValues`. No supported SDK lacks it, so the path could not
+  be reached, but it would have produced all-zero keys and nonces with no error. It now
+  throws.
+- Installs in this repository run no lifecycle scripts, and a new resolution will not pick a
+  release less than 7 days old. Dependabot waits the same 7 days.
+- GitHub Actions are pinned to commit hashes, and only the two publishing jobs can request
+  the publishing identity.
 
 ### Fixed
 
