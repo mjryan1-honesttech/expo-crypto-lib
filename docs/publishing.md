@@ -164,6 +164,7 @@ There are two ways to release, both ending in the same `publish.yml`, and **both
    - Version not tagged → the `Release vX.Y.Z` job appears as **pending approval**.
 3. A reviewer opens the run, sees that every check passed and what changed, and clicks **Approve and deploy**.
 4. The approved job re-runs typecheck, lint, tests, and build, **publishes to npm, and only then pushes `vX.Y.Z`**.
+5. As its last step the job creates the GitHub Release entry for `vX.Y.Z`, with a link to `CHANGELOG.md` at that tag. Edit the entry afterwards if it should say more. If the step fails, the release itself is unaffected: create the entry by hand on the Releases page.
 
 The tag comes last on purpose. Tagging first is what broke the 2.0.0 attempt: publishing failed, the tag survived, and every retry path was blocked — the version check skips an already-tagged version, re-pushing an existing tag is a no-op, and re-running the job died on "tag already exists". With this order, a failed publish leaves no tag and the next CI run on `main` simply offers the release again. If publishing succeeds and tagging fails, push the tag by hand.
 
@@ -218,7 +219,7 @@ Nothing is published without that click, and a push that does not change the ver
    - Push the version commit: `git push origin main`.
 3. Create and push the tag (same version as `package.json`):
    `git tag "v$(node -p "require('./package.json').version")" && git push origin --tags`
-4. **Publish Package** starts and waits on the `release` environment. After a reviewer approves, it runs typecheck, lint, tests, and build, then publishes. It does not create a tag on this path — you already did.
+4. **Publish Package** starts and waits on the `release` environment. After a reviewer approves, it runs typecheck, lint, tests, and build, then publishes. It does not create a tag on this path — you already did. It does not create a GitHub Release entry either; add one by hand.
 
 Pushing a `v*` tag therefore does not publish on its own — the approval is still required.
 
